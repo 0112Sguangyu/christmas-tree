@@ -11,7 +11,7 @@
     <meta property="og:description" content="一份藏在星光里的圣诞礼物。">
     <meta property="og:image" content="https://0112sguangyu.github.io/christmas-tree/v2/assets/og-image.png">
     <link rel="icon" href="./assets/og-image.png">
-    <link rel="stylesheet" href="./css/style.css?v=2.3">
+    <link rel="stylesheet" href="./css/style.css?v=2.4">
     <script type="importmap">
     {
         "imports": {
@@ -51,9 +51,9 @@
         <header class="masthead">
             <div class="edition"><span class="edition-star">✧</span> CHRISTMAS <span class="edition-divider"></span> VOL. 02</div>
             <div class="top-actions">
-                <button class="icon-btn" id="music-btn" type="button" aria-label="播放音乐" aria-pressed="false" title="播放音乐"><svg><use href="#i-muted"/></svg></button>
-                <button class="icon-btn" id="share-btn" type="button" aria-label="专属分享" title="专属分享"><svg><use href="#i-share"/></svg></button>
-                <button class="icon-btn" id="more-btn" type="button" aria-label="更多设置" title="更多设置" aria-expanded="false"><svg><use href="#i-more"/></svg></button>
+                <button class="icon-btn" id="music-btn" type="button" aria-label="播放音乐" aria-pressed="false" title="播放音乐"><svg><use href="#i-muted"/></svg><span class="action-label">播放音乐</span></button>
+                <button class="icon-btn" id="share-btn" type="button" aria-label="专属分享" title="专属分享"><svg><use href="#i-share"/></svg><span class="action-label">专属分享</span></button>
+                <button class="icon-btn" id="more-btn" type="button" aria-label="更多设置" title="更多设置" aria-expanded="false" aria-controls="settings-panel"><svg><use href="#i-more"/></svg></button>
             </div>
         </header>
         <div class="greeting">
@@ -62,8 +62,13 @@
             <p class="subtitle" id="subtitle">愿你的每一个心愿，都被星光点亮。</p>
         </div>
 
-        <aside id="settings-panel" class="settings-panel" hidden>
-            <div class="panel-heading"><h2>圣诞设置</h2><button class="icon-btn compact" id="close-settings" type="button" aria-label="关闭设置"><svg><use href="#i-close"/></svg></button></div>
+        <div id="settings-backdrop" class="settings-backdrop" aria-hidden="true" hidden></div>
+        <aside id="settings-panel" class="settings-panel" aria-labelledby="settings-title" hidden>
+            <div class="panel-heading"><h2 id="settings-title">圣诞设置</h2><button class="icon-btn compact" id="close-settings" type="button" aria-label="关闭设置"><svg><use href="#i-close"/></svg></button></div>
+            <div id="mobile-controls" class="mobile-controls">
+                <div id="mobile-actions" class="mobile-actions"></div>
+                <p class="field-label">粒子形态</p>
+            </div>
             <p class="field-label">星光颜色</p>
             <div class="theme-options" id="theme-options" role="group" aria-label="星光颜色">
                 <button class="swatch pink" data-theme="pink" type="button" title="樱花粉" aria-label="樱花粉" aria-pressed="true"></button>
@@ -153,6 +158,6 @@
         </dl>
         <button class="primary-btn" data-close type="button">开始体验</button>
     </dialog>
-    <script type="module" src="./js/main.js?v=2.3"></script>
+    <script type="module" src="./js/main.js?v=2.4"></script>
 </body>
 </html>
