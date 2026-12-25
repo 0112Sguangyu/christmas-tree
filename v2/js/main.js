@@ -5,7 +5,7 @@ import { initPhotos, loadInitialPhotos } from './photos.js?v=particles300k';
 import { updateParticles } from './particle.js?v=particles300k';
 import { createPointTree, updatePointTree, MODES } from './point-tree.js?v=2.3';
 import { initEffects, updateEffects } from './effects.js?v=2.1';
-import { hideLoader, initUI, updateUI } from './ui.js?v=2.3';
+import { hideLoader, initUI, mobileLayout, updateUI } from './ui.js?v=2.4';
 import { updateStars } from './starlight.js';
 import { handMotion } from './hand-motion.js?v=2.2';
 
@@ -14,14 +14,21 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let demoTime = 0, demoIndex = 0;
 
 function fitTreeToViewport() {
-    const small = innerWidth <= 600;
-    const narrowDesktop = innerWidth <= 1050;
-    const reserveTop = small ? 143 : narrowDesktop ? 150 : 110;
-    const reserveBottom = small ? 104 : 145;
-    const available = Math.max(innerHeight * .28, innerHeight - reserveTop - reserveBottom);
-    camera.zoom = Math.min(1, camera.aspect / .76, available / (innerHeight * .82));
-    if (demo) camera.zoom = Math.min(1, camera.aspect / .76);
-    camera.updateProjectionMatrix();
+    if (demo) {
+        camera.zoom = Math.min(1, camera.aspect / .76);
+    } else if (mobileLayout.matches) {
+        const titleBottom = document.querySelector('.greeting').getBoundingClientRect().bottom;
+        const center = Math.max(innerHeight / 2, (titleBottom + innerHeight) / 2 - 24);
+        const roomAboveCenter = Math.max(innerHeight * .14, center - titleBottom - 16);
+        camera.zoom = Math.min(1, camera.aspect / .65, roomAboveCenter / (innerHeight * .38));
+        camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight / 2 - center, innerWidth, innerHeight);
+        return;
+    } else {
+        const reserveTop = innerWidth <= 1050 ? 150 : 110;
+        const available = Math.max(innerHeight * .28, innerHeight - reserveTop - 145);
+        camera.zoom = Math.min(1, camera.aspect / .76, available / (innerHeight * .82));
+    }
+    camera.clearViewOffset();
 }
 
 function boot() {
@@ -29,13 +36,14 @@ function boot() {
     initScene();
     scene.background.setHex(0x07080c);
     scene.fog.color.copy(scene.background);
-    fitTreeToViewport();
-    addEventListener('resize', fitTreeToViewport);
     createPointTree();
     createSnow();
     initPhotos();
     initEffects();
     initUI(demo);
+    fitTreeToViewport();
+    addEventListener('resize', fitTreeToViewport);
+    new ResizeObserver(fitTreeToViewport).observe(document.querySelector('.greeting'));
     animate();
     hideLoader();
     loadInitialPhotos();

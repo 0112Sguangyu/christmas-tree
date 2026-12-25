@@ -2,7 +2,7 @@ import { STATE } from './config.js?v=particles300k';
 import { controls, renderer } from './scene.js?v=particles300k';
 import { handleImageUpload } from './photos.js?v=particles300k';
 import { saveImage } from './capture.js?v=2.1';
-import { initGestures, stopGestures } from './gestures.js?v=2.3';
+import { initGestures, stopGestures } from './gestures.js?v=2.4';
 import { stars, cancelStars, gather, sendStars } from './starlight.js';
 import { handMotion, resetHandMotion } from './hand-motion.js?v=2.2';
 import { settings, normalizeSettings, shareURL, applyTheme, DEFAULT_WISH } from './settings.js?v=2.1';
@@ -14,6 +14,7 @@ const $ = (id) => document.getElementById(id);
 const shapeLabels = { TREE: 'THE CHRISTMAS TREE', SCATTER: 'A GALAXY OF WISHES', HEART: 'ALL MY LOVE', GREETING: 'MERRY CHRISTMAS', NAME: 'JUST FOR YOU', FOCUS: 'SWEET MEMORIES' };
 const publicBase = 'https://0112sguangyu.github.io/christmas-tree/v2/';
 const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+export const mobileLayout = matchMedia('(max-width: 600px), (max-height: 500px) and (pointer: coarse)');
 let lastMode, toastTimer, cameraActive = false, demo = false, heartTaps = [], musicButton;
 
 function toast(text) {
@@ -29,13 +30,33 @@ function dialogOpen() { return Boolean(document.querySelector('dialog[open]')); 
 function showDialog(id) {
     cancelStars();
     if (dialogOpen()) return;
-    closeSettings();
+    closeSettings(mobileLayout.matches);
     $(id).showModal();
 }
 
-function closeSettings() {
-    $('settings-panel').hidden = true;
-    $('more-btn').setAttribute('aria-expanded', 'false');
+function setSettingsOpen(open, restoreFocus = false) {
+    const panel = $('settings-panel'), trigger = $('more-btn');
+    if (!open && !panel.hidden && restoreFocus) trigger.focus();
+    panel.hidden = !open;
+    $('settings-backdrop').hidden = !open || !mobileLayout.matches;
+    trigger.setAttribute('aria-expanded', String(open));
+    if (open && mobileLayout.matches) panel.scrollTop = 0;
+}
+
+function closeSettings(restoreFocus = false) {
+    setSettingsOpen(false, restoreFocus);
+}
+
+function placeMenuControls() {
+    const dock = document.querySelector('.dock'), share = $('share-btn');
+    closeSettings();
+    if (mobileLayout.matches) {
+        $('mobile-actions').append(musicButton, share);
+        $('mobile-controls').append(dock);
+    } else {
+        document.querySelector('.top-actions').prepend(musicButton, share);
+        document.querySelector('.bottom').insertBefore(dock, document.querySelector('.footnote'));
+    }
 }
 
 function setMode(mode) {
@@ -54,9 +75,11 @@ function setImmersive(enabled) {
 
 function updateMusicButton() {
     const active = isMusicPlaying();
+    const label = active ? '暂停音乐' : '播放音乐';
     musicButton.setAttribute('aria-pressed', String(active));
-    musicButton.setAttribute('aria-label', active ? '暂停音乐' : '播放音乐');
-    musicButton.title = active ? '暂停音乐' : '播放音乐';
+    musicButton.setAttribute('aria-label', label);
+    musicButton.title = label;
+    musicButton.querySelector('.action-label').textContent = label;
     musicButton.querySelector('use').setAttribute('href', active ? '#i-music' : '#i-muted');
 }
 
@@ -123,7 +146,7 @@ function showWish(secret = false) {
 function openGift() {
     cancelStars();
     if (demo || dialogOpen()) return;
-    closeSettings();
+    closeSettings(mobileLayout.matches);
     const accepted = requestGift(({ x, y }) => {
         giftBurst(x, y); chime(true);
     }, () => {
@@ -235,6 +258,8 @@ export function initUI(demoMode = false) {
     updateMusicButton();
     updateUI();
     if (demo) { setImmersive(true); return; }
+    placeMenuControls();
+    mobileLayout.addEventListener('change', placeMenuControls);
     const autoStart = event => {
         if (!musicButton.contains(event.target)) unlockMusic().then(updateMusicButton);
     };
@@ -242,19 +267,20 @@ export function initUI(demoMode = false) {
     document.addEventListener('click', autoStart, { once: true, capture: true });
     document.addEventListener('keydown', autoStart, { once: true, capture: true });
     musicButton.addEventListener('click', async () => { await toggleMusic(); updateMusicButton(); });
-    document.querySelectorAll('.shape-btn[data-mode]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
+    document.querySelectorAll('.shape-btn[data-mode]').forEach(button => button.addEventListener('click', () => {
+        setMode(button.dataset.mode);
+        if (mobileLayout.matches) closeSettings(true);
+    }));
     $('gift-btn').addEventListener('click', openGift);
     $('share-btn').addEventListener('click', openShare);
-    $('more-btn').addEventListener('click', () => {
-        const panel = $('settings-panel'); panel.hidden = !panel.hidden;
-        $('more-btn').setAttribute('aria-expanded', String(!panel.hidden));
-    });
-    $('close-settings').addEventListener('click', closeSettings);
+    $('more-btn').addEventListener('click', () => setSettingsOpen($('settings-panel').hidden));
+    $('close-settings').addEventListener('click', () => closeSettings(true));
+    $('settings-backdrop').addEventListener('click', () => closeSettings(true));
     $('theme-options').addEventListener('click', event => {
         const theme = event.target.closest('[data-theme]')?.dataset.theme;
         if (theme) setSettings({ ...settings, theme }, true);
     });
-    $('replay-btn').addEventListener('click', () => { cancelStars(); closeSettings(); replayIntro(); updateUI(); });
+    $('replay-btn').addEventListener('click', () => { cancelStars(); closeSettings(mobileLayout.matches); replayIntro(); updateUI(); });
     $('hide-btn').addEventListener('click', () => setImmersive(true));
     $('restore-btn').addEventListener('click', () => setImmersive(false));
     $('help-btn').addEventListener('click', () => showDialog('help-dialog'));
@@ -297,7 +323,7 @@ export function initUI(demoMode = false) {
         button.setAttribute('aria-pressed', String(cameraActive));
         button.querySelector('span').textContent = cameraActive ? '关闭手势' : '开启手势';
         $('webcam-wrapper').hidden = !cameraActive;
-        if (cameraActive) closeSettings();
+        if (cameraActive) closeSettings(mobileLayout.matches);
     });
     addEventListener('pagehide', stopGestures);
     $('share-form').addEventListener('input', refreshShareLink);
@@ -314,7 +340,7 @@ export function initUI(demoMode = false) {
         const key = event.key.toLowerCase();
         if (modes[key]) setMode(modes[key]);
         else if (key === 'h') setImmersive(!document.body.classList.contains('ui-hidden'));
-        else if (key === 'escape') { closeSettings(); setImmersive(false); }
+        else if (key === 'escape') { closeSettings(true); setImmersive(false); }
         else if (key === 'd') $('debug-info').hidden = !$('debug-info').hidden;
     });
 }

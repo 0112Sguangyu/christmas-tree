@@ -7,7 +7,7 @@
  */
 import { CONFIG, STATE } from './config.js?v=particles300k';
 import { particleSystem } from './particle.js?v=particles300k';
-import { setStatus, setDebug } from './ui.js?v=2.3';
+import { setStatus, setDebug } from './ui.js?v=2.4';
 import { stars, losePalm, readPalm } from './starlight.js';
 import { handMotion, resetHandMotion, sampleHandMotion } from './hand-motion.js?v=2.2';
 
