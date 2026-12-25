@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#07080c">
+    <title>Christmas · 为你点亮</title>
+    <meta name="description" content="一份藏在星光里的圣诞礼物。">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Christmas · 为你点亮">
+    <meta property="og:description" content="一份藏在星光里的圣诞礼物。">
+    <meta property="og:image" content="https://0112sguangyu.github.io/christmas-tree/v2/assets/og-image.png">
+    <link rel="icon" href="./assets/og-image.png">
+    <link rel="stylesheet" href="./css/style.css?v=2.3">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./vendor/three/build/three.module.min.js",
+            "three/addons/": "./vendor/three/examples/jsm/",
+            "@mediapipe/tasks-vision": "https://fastly.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/+esm"
+        }
+    }
+    </script>
+</head>
+<body>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="i-tree" viewBox="0 0 24 24"><path d="m12 3-6 7h3l-5 6h6v5h4v-5h6l-5-6h3z"/></symbol>
+        <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/><path d="M5 4h.01M19 20h.01"/></symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.4 8.8-8.4a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+        <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 6V4h16v2M12 4v16M8 20h8"/></symbol>
+        <symbol id="i-name" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></symbol>
+        <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8H7.5A2.5 2.5 0 1 1 10 5.5L12 8Zm0 0h4.5A2.5 2.5 0 1 0 14 5.5L12 8Z"/></symbol>
+        <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/></symbol>
+        <symbol id="i-muted" viewBox="0 0 24 24"><path d="M9 18V5l12-2v7M9 9l12-2M16 15l5 5m0-5-5 5"/><ellipse cx="6" cy="18" rx="3" ry="2"/></symbol>
+        <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M5 12H4v9h16v-9h-1"/></symbol>
+        <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+        <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.4 6.1M3 4v8h8"/></symbol>
+        <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+        <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 16-5-5L6 21"/></symbol>
+        <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+        <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+    </svg>
+
+    <div id="canvas-container"></div>
+    <canvas id="effects" aria-hidden="true"></canvas>
+
+    <div id="loader"><div class="loader-star">✧</div><span>Christmas is coming</span></div>
+    <div id="app">
+        <header class="masthead">
+            <div class="edition"><span class="edition-star">✧</span> CHRISTMAS <span class="edition-divider"></span> VOL. 02</div>
+            <div class="top-actions">
+                <button class="icon-btn" id="music-btn" type="button" aria-label="播放音乐" aria-pressed="false" title="播放音乐"><svg><use href="#i-muted"/></svg></button>
+                <button class="icon-btn" id="share-btn" type="button" aria-label="专属分享" title="专属分享"><svg><use href="#i-share"/></svg></button>
+                <button class="icon-btn" id="more-btn" type="button" aria-label="更多设置" title="更多设置" aria-expanded="false"><svg><use href="#i-more"/></svg></button>
+            </div>
+        </header>
+        <div class="greeting">
+            <p class="dedication" id="dedication">A LITTLE WISH FOR YOU</p>
+            <h1>Merry Christmas</h1>
+            <p class="subtitle" id="subtitle">愿你的每一个心愿，都被星光点亮。</p>
+        </div>
+
+        <aside id="settings-panel" class="settings-panel" hidden>
+            <div class="panel-heading"><h2>圣诞设置</h2><button class="icon-btn compact" id="close-settings" type="button" aria-label="关闭设置"><svg><use href="#i-close"/></svg></button></div>
+            <p class="field-label">星光颜色</p>
+            <div class="theme-options" id="theme-options" role="group" aria-label="星光颜色">
+                <button class="swatch pink" data-theme="pink" type="button" title="樱花粉" aria-label="樱花粉" aria-pressed="true"></button>
+                <button class="swatch ice" data-theme="ice" type="button" title="冰晶蓝" aria-label="冰晶蓝" aria-pressed="false"></button>
+                <button class="swatch gold" data-theme="gold" type="button" title="香槟金" aria-label="香槟金" aria-pressed="false"></button>
+                <button class="swatch aurora" data-theme="aurora" type="button" title="极光绿" aria-label="极光绿" aria-pressed="false"></button>
+                <button class="swatch flow" data-theme="flow" type="button" title="星河流光" aria-label="星河流光" aria-pressed="false"></button>
+            </div>
+            <button id="replay-btn" class="menu-item" type="button"><svg><use href="#i-replay"/></svg>重播开场</button>
+            <label class="menu-item hand-follow"><input id="hold-stars" type="checkbox">捧星模式</label>
+            <button id="camera-btn" class="menu-item" type="button" aria-pressed="false"><svg><use href="#i-camera"/></svg><span>开启手势</span></button>
+            <label class="menu-item hand-follow"><input id="hand-follow" type="checkbox" checked>挥手跟随</label>
+            <label class="menu-item file-label"><svg><use href="#i-image"/></svg>添加照片<input id="file-input" type="file" multiple accept="image/*"></label>
+            <label class="menu-item file-label"><svg><use href="#i-image"/></svg>添加照片文件夹<input id="folder-input" type="file" webkitdirectory directory multiple></label>
+            <button id="save-btn" class="menu-item" type="button"><svg><use href="#i-save"/></svg>保存图片</button>
+            <button id="hide-btn" class="menu-item" type="button"><svg><use href="#i-expand"/></svg>沉浸模式</button>
+            <button id="help-btn" class="menu-item" type="button">互动指南 <span class="arrow">›</span></button>
+        </aside>
+
+        <div id="webcam-wrapper" hidden>
+            <video id="webcam" muted autoplay playsinline></video>
+            <span id="status-info" aria-live="polite"></span>
+            <span id="debug-info" hidden></span>
+        </div>
+
+        <footer class="bottom">
+            <div id="shape-label" class="shape-label" aria-live="polite"><span></span> THE CHRISTMAS TREE <span></span></div>
+            <div class="dock" role="group" aria-label="粒子形态">
+                <button class="shape-btn" data-mode="TREE" type="button" title="圣诞树" aria-pressed="true"><svg><use href="#i-tree"/></svg><span>圣诞树</span></button>
+                <button class="shape-btn" data-mode="SCATTER" type="button" title="星空银河" aria-pressed="false"><svg><use href="#i-orbit"/></svg><span>银河</span></button>
+                <button class="shape-btn" data-mode="HEART" type="button" title="粒子爱心" aria-pressed="false"><svg><use href="#i-heart"/></svg><span>爱心</span></button>
+                <button class="shape-btn" data-mode="GREETING" type="button" title="圣诞祝福" aria-pressed="false"><svg><use href="#i-type"/></svg><span>祝福</span></button>
+                <button class="shape-btn" data-mode="NAME" type="button" title="专属名字" aria-pressed="false"><svg><use href="#i-name"/></svg><span>专属</span></button>
+                <div class="dock-divider"></div>
+                <button class="shape-btn gift-btn" id="gift-btn" type="button" title="拆开礼物"><svg><use href="#i-gift"/></svg><span>礼物</span></button>
+            </div>
+            <p class="footnote">✧ &nbsp; WITH LOVE, ALWAYS &nbsp; ✧</p>
+        </footer>
+    </div>
+    <button class="icon-btn return-btn" id="restore-btn" type="button" hidden aria-label="退出沉浸模式"><svg><use href="#i-expand"/></svg></button>
+    <div id="toast" role="status" hidden></div>
+
+    <dialog id="wish-dialog" class="dialog wish-dialog" aria-labelledby="wish-title">
+        <button class="icon-btn dialog-close" data-close type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+        <div class="wish-ornament">✧</div>
+        <p class="dialog-eyebrow" id="wish-to">A WISH FOR YOU</p>
+        <h2 id="wish-title">Merry Christmas</h2>
+        <p id="wish-message" class="wish-message"></p>
+        <span class="wish-rule"></span>
+        <p class="wish-sign" id="wish-sign">With love, always.</p>
+        <button class="primary-btn" data-close type="button">收下这份祝福</button>
+    </dialog>
+
+    <dialog id="share-dialog" class="dialog" aria-labelledby="share-title">
+        <button class="icon-btn dialog-close" data-close type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+        <p class="dialog-eyebrow">MAKE IT YOURS</p>
+        <h2 id="share-title">专属圣诞礼物</h2>
+        <form id="share-form">
+            <label for="recipient">送给</label>
+            <input id="recipient" maxlength="24" placeholder="好友名字" autocomplete="off">
+            <label for="sender">来自</label>
+            <input id="sender" maxlength="24" placeholder="你的名字（可选）" autocomplete="off">
+            <label for="custom-wish">祝福语</label>
+            <textarea id="custom-wish" rows="3" maxlength="120" placeholder="写下想对 TA 说的话"></textarea>
+            <label for="share-link">分享链接</label>
+            <input id="share-link" readonly aria-label="分享链接">
+            <div class="form-actions">
+                <button class="secondary-btn" id="preview-btn" type="button">预览祝福</button>
+                <button class="primary-btn" id="copy-btn" type="submit"><svg><use href="#i-copy"/></svg>复制链接</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
+        <button class="icon-btn dialog-close" data-close type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+        <h2 id="help-title">互动指南</h2>
+        <dl class="help-list">
+            <dt>点击</dt><dd>星光烟花</dd>
+            <dt>双击树身</dt><dd>变成粒子爱心，再双击返回</dd>
+            <dt>长按</dt><dd>吸引附近粒子，松开后绽放</dd>
+            <dt>点击树顶爱心</dt><dd>降落爱心雨，连续三次触发彩蛋</dd>
+            <dt>拖拽 / 双指缩放</dt><dd>旋转、拉近和拉远视角</dd>
+            <dt>捧星模式</dt><dd>长按聚光，拖动画光，松手送祝福。摄像头下张掌停留半秒，握拳后再张开。</dd>
+            <dt>挥手</dt><dd>开启手势后，带动附近的粒子</dd>
+            <dt>握拳 / 捏合</dt><dd>聚成树 / 查看照片</dd>
+            <dt>张开手掌</dt><dd>关闭「挥手跟随」时切换到银河</dd>
+        </dl>
+        <button class="primary-btn" data-close type="button">开始体验</button>
+    </dialog>
+    <script type="module" src="./js/main.js?v=2.3"></script>
+</body>
+</html>
